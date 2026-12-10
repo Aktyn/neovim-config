@@ -92,9 +92,8 @@ map("i", "<C-DEL>", "<C-O>dw", { desc = "Delete word forward" })
 
 -- Linting
 -- nomap("n", "<leader>fm")
-map("n", "<C-S-l>", ":LspEslintFixAll<cr>", { silent = true, noremap = true, desc = "Fix all ESLint issues" })
-map("i", "<C-S-l>", "<Esc>:LspEslintFixAll<CR>i", { silent = true, noremap = true, desc = "Fix all ESLint issues" })
--- map("n", "<C-l>", "???", { desc = "Format document" })
+-- map("n", "<C-S-l>", ":LspEslintFixAll<cr>", { silent = true, noremap = true, desc = "Fix all linter issues" })
+-- map("i", "<C-S-l>", "<Esc>:LspEslintFixAll<CR>i", { silent = true, noremap = true, desc = "Fix all linter issues" })
 
 --- Project management
 map(
@@ -308,3 +307,18 @@ map(
 map("n", "<leader>oo", ":OverseerToggle<cr>", { silent = true, noremap = true, desc = "Toggle overseer panel" })
 map("n", "<leader>or", ":OverseerRun<cr>", { silent = true, noremap = true, desc = "Run overseer task template" })
 map("n", "<leader>ot", ":OverseerTaskAction<cr>", { silent = true, noremap = true, desc = "Select overseer task" })
+
+-- Scaled Markdown mappings
+map("n", "<leader>mt", "<cmd>ScaledMarkdown toggle<cr>", { desc = "Toggle Scaled Markdown" })
+map("n", "<leader>me", "<cmd>ScaledMarkdown enable<cr>", { desc = "Enable Scaled Markdown" })
+map("n", "<leader>md", "<cmd>ScaledMarkdown disable<cr>", { desc = "Disable Scaled Markdown" })
+map("n", "<leader>mr", "<cmd>ScaledMarkdown refresh<cr>", { desc = "Refresh Scaled Markdown" })
+
+-- Override NvChad's broken <leader>ra rename mapping with native LSP rename (same as grn)
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    map("n", "<leader>ra", function()
+      vim.lsp.buf.rename()
+    end, { buffer = args.buf, desc = "LSP: Rename symbol" })
+  end,
+})

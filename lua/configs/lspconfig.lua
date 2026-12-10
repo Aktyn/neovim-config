@@ -63,7 +63,29 @@ extend_lsp_config("ts_ls", {
   },
 })
 
+-- Biome: primary linter/formatter for JS/TS/JSON/CSS
+-- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md#biome
+extend_lsp_config("biome", {
+  filetypes = {
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "json",
+    "jsonc",
+    "css",
+  },
+  root_dir = function(bufnr, on_dir)
+    local fname = vim.api.nvim_buf_get_name(bufnr)
+    on_dir(vim.fs.dirname(vim.fs.find({ "biome.json", "biome.jsonc", "package.json" }, { upward = true, path = fname })[1] or fname))
+  end,
+})
+
 -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
+-- To use biome as the primary, and eslint as a fallback for diagnostics,
+-- you can use the 'lspconfig' capability filtering or simply have both enabled.
+-- Biome will automatically handle formatting if configured.
+
 local servers = {
   "html",
   "cssls",
@@ -71,6 +93,7 @@ local servers = {
   "pylsp",
   "ts_ls",
   "eslint",
+  "biome",
   "jsonls",
   "yamlls",
   "postgres_lsp",

@@ -64,6 +64,11 @@ vim.api.nvim_create_autocmd({ "BufWritePre" }, {
     end
     local file = vim.uv.fs_realpath(event.match) or event.match
     vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
+
+    -- local client = vim.lsp.get_client_by_id(vim.lsp.get_active_clients()[1].id)
+    -- if client and client.name == "biome" then
+    --   vim.lsp.buf.format({ async = false })
+    -- end
   end,
 })
 
@@ -73,7 +78,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
     local ft = vim.bo[bufnr].filetype
 
-    local opts = {noremap = true, silent = true}
+    local opts = { noremap = true, silent = true }
     vim.api.nvim_buf_set_keymap(bufnr, "n", "gD", "<cmd>lua vim.lsp.buf.declaration()<CR>", opts)
     vim.api.nvim_buf_set_keymap(bufnr, "n", "gd", "<cmd>lua vim.lsp.buf.definition()<CR>", opts)
 
@@ -105,6 +110,27 @@ vim.api.nvim_create_autocmd("LspAttach", {
         vim.lsp.inline_completion.select,
         { desc = "LSP: switch inline completion", buffer = bufnr }
       )
+    end
+
+    -- Biome linting and formatting
+    if client and client.name == "biome" then
+      vim.keymap.set({ "n", "i" }, "<C-S-l>", function()
+        local filepath = vim.api.nvim_buf_get_name(0)
+        if filepath and filepath ~= "" then
+          -- Save the file first to handle unsaved changes
+          vim.cmd("write")
+          -- Run biome format directly to match CLI behavior
+          vim.fn.system({ "biome", "check", "--write", filepath })
+          -- Refresh the buffer after formatting
+          local line, col = unpack(vim.api.nvim_win_get_cursor(0))
+          vim.cmd("edit!")
+          local lastline = vim.fn.line("$")
+          if line > lastline then
+            line = lastline
+          end
+          vim.api.nvim_win_set_cursor(0, { line, col })
+        end
+      end, { buffer = args.buf })
     end
   end,
 })

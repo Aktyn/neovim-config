@@ -1,3 +1,4 @@
+-- Code folding with peek-under-cursor on K
 return {
   "kevinhwang91/nvim-ufo",
   dependencies = "kevinhwang91/promise-async",
@@ -10,8 +11,8 @@ return {
 
     require("ufo").setup({
       open_fold_hl_timeout = 150,
-      -- Never auto-fold code: close no folds on first display
-      close_fold_kinds_for_ft = { default = {} },
+      -- Auto-fold test sections in Rust files
+      close_fold_kinds_for_ft = { rust = { "expr" }, default = {} },
       close_fold_current_line_for_ft = { default = false },
       preview = {
         win_config = {

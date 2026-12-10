@@ -1,8 +1,13 @@
 local options = {
   formatters_by_ft = {
     lua = { "stylua" },
-    javascript = { "eslint", "prettier" },
-    typescript = { "eslint", "prettier" },
+    javascript = { "biome", "eslint", "prettier" },
+    javascriptreact = { "biome", "eslint", "prettier" },
+    typescript = { "biome", "eslint", "prettier" },
+    typescriptreact = { "biome", "eslint", "prettier" },
+    json = { "biome", "prettier" },
+    jsonc = { "biome", "prettier" },
+    css = { "biome", "prettier" },
     c = { "clang_format" },
     cpp = { "clang_format" },
     cmake = { "cmake_format" },
